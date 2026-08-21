@@ -46,7 +46,7 @@ layout shifts, that list is what needs updating.
 | `dxy` | Dollar Index | level |
 | `coal` | Newcastle coal | level |
 | `cpo` | Crude palm oil | level |
-| `yield_diff` | `sbn_10y − us_10y` (sovereign spread proxy) | computed |
+| `yield_diff` | `bi_rate − fed_rate` (policy-rate differential) | computed |
 
 ### Pull mechanics (Bloomberg Excel Add-in)
 
@@ -74,7 +74,13 @@ matters, which the notebook handles via `USE_YOY_FOR_PRICES`.
   BI actually moved). The notebook's reindex-to-daily → forward-fill →
   quarter-end pipeline handles this correctly; naive resampling would not.
 - A `DIFF YIELD` column header exists in the source workbook but is **empty**.
-  `yield_diff` is computed in the notebook, not read from the file.
+  `yield_diff` is computed in the notebook (Section 5) as `bi_rate − fed_rate`
+  — the **policy-rate differential** between Bank Indonesia and the US Federal
+  Reserve, not a sovereign bond spread. Since `bi_rate` is event-based, the
+  differential inherits the forward-filled quarter-end value.
+- `yield_diff` is strongly negatively correlated with `us_10y` (≈ −0.90 on the
+  common sample). They are not interchangeable but they are close to collinear;
+  a model containing both sits near the VIF ≈ 5 threshold.
 - **Domestic administered fuel price is not available** on Bloomberg — it's a
   government-set retail price (Pertamina / Kementerian ESDM), not market-traded.
   It was never sourced.

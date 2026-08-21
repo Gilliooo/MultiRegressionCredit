@@ -1,9 +1,9 @@
 # MultiRegressionCredit
 
 Regression-based analysis of Indonesian banking-system aggregates (**Kredit**,
-**DPK**, **LDR**) against ~14 macro-financial predictors, built as a
-methodological replication and extension of a bank stress-testing approach used
-in sell-side equity research.
+**DPK**, **LDR**) against 14 macro-financial predictors (13 sourced, 1 computed),
+built as a methodological replication and extension of a bank stress-testing
+approach used in sell-side equity research.
 
 The centre of the project is a single, fully config-driven Jupyter notebook that
 runs an automated feature-combination sweep with time-series-safe validation and
@@ -20,7 +20,7 @@ a full battery of regression diagnostics.
 ```
 .
 ├── dataset/
-│   ├── dataframe.xlsx        # 14 macro predictors, ~10 years (see dataset/README.md)
+│   ├── dataframe.xlsx        # 13 macro series, ~10 years (see dataset/README.md)
 │   ├── Test.xlsx             # Kredit / DPK / LDR, monthly 2005–2026
 │   └── README.md             # provenance, tickers, and how to rebuild the pulls
 ├── docs/
@@ -104,9 +104,10 @@ before you read any output — the long version is in
   trend, behaves the other way round.
 - **In-sample R² hides everything.** A train/test split on the LDR-level model
   produced out-of-sample R² = −3.39, worse than a naive no-change baseline.
-- **"Best by one metric" ≠ trustworthy.** The current top-ranked LDR model still
-  carries VIF ≈ 60 and Durbin–Watson ≈ 0.86. The sweep ranks models; it does not
-  vet them. Section 12 exists for that.
+- **"Best by one metric" ≠ trustworthy.** The current top-ranked LDR model
+  (`us_10y + coal + yield_diff`, R² = 0.723, n = 36) still carries max VIF 5.19
+  and a Breusch–Pagan p of 0.008. The sweep ranks models; it does not vet them.
+  Section 12 exists for that.
 
 `gdp_growth` is the one predictor that holds up as significant across nearly
 every specification tested.

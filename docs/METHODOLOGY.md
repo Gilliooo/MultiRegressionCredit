@@ -123,13 +123,53 @@ Statistically meaningless. Fixed with `MIN_ABSOLUTE_OBS = 20`, an absolute floor
 that runs alongside the relative `n_features + MIN_OBS_MULTIPLIER` rule, so a
 short-history variable can't win by shrinking the sample it's judged on.
 
-### 4.5 The corrected winner is still not trustworthy
+### 4.5 Two definition/implementation bugs, and what they cost
 
-After that fix, the top-ranked LDR model is `sbn_1y + us_12m + fed_rate`,
-R² = 0.655, n = 40. It also has:
+Both were found after the first full run, and both changed the answer.
 
-- **VIF ≈ 60** — three interest-rate variables that move together
-- **Durbin–Watson ≈ 0.86** — strongly autocorrelated residuals
+**`yield_diff` was defined wrongly.** It had been computed as
+`sbn_10y − us_10y`, a sovereign bond spread. The intended variable is
+`bi_rate − fed_rate` — the **policy-rate differential** between Bank Indonesia
+and the Federal Reserve. Different economic object entirely: one is a market
+risk premium on government debt, the other is a central-bank stance gap.
+
+**VIF was computed without the intercept.** `variance_inflation_factor` from
+statsmodels requires the design matrix to include the constant column. Without
+it, the auxiliary regressions run through the origin and the reported VIFs come
+out far too low — the diagnostic silently fails at the one job it has. On the
+current best model it reported 1.76 / 1.17 / 1.98 where the correct values are
+5.19 / 1.07 / 5.18.
+
+**Effect on the result.** With `yield_diff` corrected, the top-ranked LDR model
+changes completely, and improves on every axis:
+
+| | before (wrong `yield_diff`) | after (corrected) |
+|---|---|---|
+| Features | `sbn_1y + us_12m + fed_rate` | `us_10y + coal + yield_diff` |
+| R² | 0.655 | **0.723** |
+| n | 40 | 36 |
+| Max VIF | ~60 (and mis-computed) | **5.19** |
+| Durbin–Watson | 0.86 | **1.414** |
+
+The old winner was three near-identical interest-rate series fitting a trend.
+The new one mixes a US rate level, a commodity price, and a policy-stance gap —
+economically distinct quantities, and the collinearity drops accordingly.
+
+### 4.6 The winner still isn't clean
+
+`us_10y + coal + yield_diff`, R² = 0.723, n = 36, but:
+
+- **Max VIF 5.19**, right at the conventional threshold. `us_10y` and
+  `yield_diff` correlate at **−0.90** — unsurprising, since `yield_diff`
+  contains `fed_rate` and US policy and 10Y yields move together.
+- **Breusch–Pagan p = 0.0079** — heteroskedasticity present, so the HC3 robust
+  standard errors matter here rather than being decoration.
+- **Durbin–Watson 1.414** — still below 2, though Ljung–Box at lag 4
+  (p = 0.417) does not flag autocorrelation, so this is milder than the old
+  model's 0.86.
+
+n also dropped from 40 to 36, because `yield_diff` now depends on `bi_rate`,
+whose coverage is shorter than `sbn_10y`'s.
 
 This is left in deliberately. The sweep ranks models by a metric; it does not
 certify them. Section 12 exists precisely so the winner gets interrogated rather
@@ -138,7 +178,7 @@ than trusted.
 ## 5. Extensions not implemented
 
 - **HAC / Newey–West standard errors** — the right correction for the
-  autocorrelation in 4.5. Flagged, not built.
+  autocorrelation in 4.6. Flagged, not built.
 - **Structural-break testing** (Chow) — the sample spans COVID; a break is
   plausible and untested.
 - **Curated non-collinear subsets** — restricting `MAX_FEATURES_PER_MODEL` or
