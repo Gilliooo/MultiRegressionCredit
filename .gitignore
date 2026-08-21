@@ -1,0 +1,60 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+profile_default/
+ipython_config.py
+.jupyter/
+
+# ---- Generated experiment outputs ----
+outputs/*
+!outputs/.gitkeep
+experiment_results.csv
+experiment_results.xlsx
+
+# ---- Excel / data cruft ----
+~$*.xlsx
+~$*.xls
+*.xlk
+.~lock.*#
+
+# ---- Editors / IDEs ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- OS ----
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ---- Secrets ----
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
